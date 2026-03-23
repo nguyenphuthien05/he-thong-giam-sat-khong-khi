@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng nhập</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background-color: #f4f7f6; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            margin: 0;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .login-box { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); 
+            width: 320px; 
+            text-align: center; 
+        }
+
+        h2 { color: #2c3e50; margin-bottom: 20px; }
+        
+        input { 
+            width: 90%; 
+            padding: 12px; 
+            margin: 10px 0; 
+            border: 1px solid #ddd; 
+            border-radius: 8px; 
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus { border-color: #3498db; box-shadow: 0 0 5px rgba(52,152,219,0.3); }
+
+        button { 
+            width: 100%; 
+            padding: 12px; 
+            background: #3498db; 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+
+        button:hover { background: #2980b9; transform: translateY(-2px); }
+        button:disabled { background: #bdc3c7; cursor: not-allowed; }
+
+        .links { margin-top: 20px; }
+        a { color: #2ecc71; text-decoration: none; font-size: 14px; font-weight: 500; }
+        a:hover { text-decoration: underline; }
+        
+        #msg { height: 20px; margin-top: 15px; font-size: 14px; font-weight: 500; }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <h2>Đăng nhập</h2>
+        <input type="text" id="username" placeholder="Tên đăng nhập" required>
+        <input type="password" id="password" placeholder="Mật khẩu" required>
+        
+        <button id="loginBtn" onclick="dangNhap()">Đăng nhập</button>
+        
+        <div class="links">
+            <a href="/register.html">Chưa có tài khoản? Đăng ký ngay</a>
+        </div>
+        <p id="msg"></p>
+    </div>
+
+    <script>
+        function dangNhap() {
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+            const msg = document.getElementById('msg');
+            const btn = document.getElementById('loginBtn');
+
+            if(!u || !p) {
+                msg.style.color = "red";
+                msg.innerText = "Vui lòng nhập đủ thông tin!";
+                return;
+            }
+
+            // Hiệu ứng đang xử lý
+            btn.disabled = true;
+            btn.innerText = "Đang kiểm tra...";
+            msg.style.color = "#3498db";
+            msg.innerText = "Chờ một chút...";
+
+            fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: u, password: p })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.success) {
+                    // Lưu thông tin user
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    
+                    // CHUYỂN TRANG LUÔN, KHÔNG DÙNG ALERT
+                    msg.style.color = "#2ecc71";
+                    msg.innerText = "Thành công! Đang vào hệ thống...";
+                    
+                    setTimeout(() => {
+                        window.location.href = "/"; 
+                    }, 500); // Đợi 0.5s cho mượt mắt
+                } else {
+                    btn.disabled = false;
+                    btn.innerText = "Đăng nhập";
+                    msg.style.color = "red";
+                    msg.innerText = data.message;
+                }
+            })
+            .catch(err => {
+                btn.disabled = false;
+                btn.innerText = "Đăng nhập";
+                msg.style.color = "red";
+                msg.innerText = "Lỗi kết nối Server!";
+                console.error(err);
+            });
+        }
+        document.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                dangNhap();
+            }
+        });
+    </script>
+</body>
+</html>
